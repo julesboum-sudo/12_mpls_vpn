@@ -1,0 +1,109 @@
+enable
+configure terminal
+hostname KIM
+no ip domain lookup
+
+line console 0
+ exec-timeout 0 0
+ logging synchronous
+
+ip cef
+mpls label range 1000 1099
+mpls label protocol ldp
+mpls ldp router-id Loopback0 force
+mpls ip
+
+ip vrf CIN
+ rd 65500:13
+ route-target export 65500:13
+ route-target import 65500:13
+
+ip vrf AN
+ rd 65500:14
+ route-target export 65500:14
+ route-target import 65500:14
+
+interface Loopback0
+ ip address 10.10.10.10 255.255.255.255
+ no shutdown
+
+interface e0/0
+ description KIM_INTERCO_MEKAY_P4
+ ip address 192.168.86.54 255.255.255.252
+ ip ospf network point-to-point
+ mpls ip
+ no shutdown
+
+interface e0/1
+ description KIM_INTERCO_TERE_PE4
+ ip address 192.168.86.57 255.255.255.252
+ ip ospf network point-to-point
+ mpls ip
+ no shutdown
+
+interface e1/1
+ description KIM_PE_INTERCO_WOURI_CE
+ ip vrf forwarding CIN
+ ip address 192.168.90.33 255.255.255.252
+ no shutdown
+
+interface e1/0
+ description KIM_PE_INTERCO_NDJIM_CE
+ ip vrf forwarding AN
+ ip address 192.168.90.37 255.255.255.252
+ no shutdown
+
+router ospf 1
+ router-id 10.10.10.10
+ network 192.168.86.54 0.0.0.0 area 0
+ network 192.168.86.57 0.0.0.0 area 0
+ network 10.10.10.10 0.0.0.0 area 0
+
+router eigrp 65500
+ address-family ipv4 vrf CIN
+  autonomous-system 1000
+  network 192.168.90.32
+  redistribute bgp 65500 metric 1000 2000 1 1 1
+ exit-address-family
+
+router ospf 1000 vrf AN
+ network 192.168.90.36 0.0.0.3 area 0
+ redistribute bgp 65500 subnets metric 100 metric-type 1
+
+router bgp 65500
+ no bgp default ipv4-unicast
+ neighbor 10.10.10.8 remote-as 65500
+ neighbor 10.10.10.8 update-source Loopback0
+
+ neighbor 10.10.10.7 remote-as 65500
+ neighbor 10.10.10.7 update-source Loopback0
+ 
+ address-family vpnv4 unicast
+  neighbor 10.10.10.8 activate
+  neighbor 10.10.10.8 send-community extended
+  neighbor 10.10.10.8 next-hop-self
+
+  neighbor 10.10.10.7 activate
+  neighbor 10.10.10.7 send-community extended
+  neighbor 10.10.10.7 next-hop-self
+ exit-address-family
+ 
+
+ address-family ipv4 vrf AN
+  redistribute ospf 1000
+  exit-address-family
+ 
+ address-family ipv4 vrf AN
+  redistribute ospf 2000 vrf AN match internal external 1 external 2
+  exit-address-family
+
+ address-family ipv4 vrf CIN
+  redistribute eigrp 1000
+ exit-address-family
+ 
+ address-family ipv4 vrf AN
+  redistribute ospf 1000 vrf AN match internal external 1 external 2
+ exit-address-family
+
+end
+wr

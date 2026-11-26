@@ -1,0 +1,57 @@
+enable
+configure terminal
+hostname LOM
+no ip domain lookup
+
+line console 0
+ exec-timeout 0 0
+ logging synchronous
+ exit
+
+ip cef
+mpls label range 300 399
+mpls label protocol ldp
+mpls ldp router-id Loopback0 force
+mpls ip
+
+interface Loopback0
+ ip address 10.10.10.3 255.255.255.255
+ no shutdown
+
+interface e1/0
+ description LOM_INTERCO_MENG_P1
+ ip address 192.168.86.45 255.255.255.252
+ ip ospf network point-to-point
+ mpls ip
+ no shutdown
+
+interface e1/1
+ description LOM_INTERCO_MEKAY_P4
+ ip address 192.168.86.41 255.255.255.252
+ shutdown
+ mpls ip
+
+interface e1/2
+ description LOM_INTERCO_SANAGA_P2
+ ip address 192.168.86.49 255.255.255.252
+ ip ospf network point-to-point
+ mpls ip
+ no shutdown
+
+interface e1/3
+ description LOM_INTERCO_AVEA_P5
+ ip address 192.168.86.22 255.255.255.252
+ ip ospf network point-to-point
+ mpls ip
+ no shutdown
+
+router ospf 1
+ router-id 10.10.10.3
+ network 192.168.86.45 0.0.0.0 area 0
+ network 192.168.86.41 0.0.0.0 area 0
+ network 192.168.86.49 0.0.0.0 area 0
+ network 192.168.86.22 0.0.0.0 area 0
+ network 10.10.10.3 0.0.0.0 area 0
+
+end
+write memory

@@ -1,0 +1,58 @@
+enable
+configure terminal
+hostname MEKAY
+no ip domain lookup
+
+line console 0
+ exec-timeout 0 0
+ logging synchronous
+ exit
+
+ip cef
+mpls label range 400 499
+mpls label protocol ldp
+mpls ldp router-id Loopback0 force
+mpls ip
+
+interface Loopback0
+ ip address 10.10.10.4 255.255.255.255
+ no shutdown
+
+interface e0/0
+ description MEKAY_INTERCO_LOM_P3
+ ip address 192.168.86.42 255.255.255.252
+ ip ospf network point-to-point
+ mpls ip
+ no shutdown
+
+interface e0/1
+ description MEKAY_INTERCO_MAQUOR_PE2
+ ip address 192.168.86.1 255.255.255.252
+ ip ospf network point-to-point
+ mpls ip
+ no shutdown
+
+interface e0/2
+ description MEKAY_INTERCO_AVEA_P5
+ ip address 192.168.86.14 255.255.255.252
+ ip ospf network point-to-point
+ mpls ip
+ no shutdown
+
+interface e0/3
+ description MEKAY_INTERCO_KIM_PE5
+ ip address 192.168.86.53 255.255.255.252
+ ip ospf network point-to-point
+ mpls ip
+ no shutdown
+
+router ospf 1
+ router-id 10.10.10.4
+ network 192.168.86.42 0.0.0.0 area 0
+ network 192.168.86.1 0.0.0.0 area 0
+ network 192.168.86.14 0.0.0.0 area 0
+ network 192.168.86.53 0.0.0.0 area 0
+ network 10.10.10.4 0.0.0.0 area 0
+
+end
+write memory

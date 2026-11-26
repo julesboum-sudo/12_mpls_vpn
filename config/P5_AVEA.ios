@@ -1,0 +1,57 @@
+enable
+configure terminal
+hostname AVEA
+no ip domain lookup
+
+line console 0
+ exec-timeout 0 0
+ logging synchronous
+
+ip cef
+mpls label range 500 599
+mpls label protocol ldp
+mpls ldp router-id Loopback0 force
+mpls ip
+
+interface Loopback0
+ ip address 10.10.10.5 255.255.255.255
+ no shutdown
+
+interface e0/0
+ description AVEA_INTERCO_LOM_P3
+ ip address 192.168.86.21 255.255.255.252
+ ip ospf network point-to-point
+ mpls ip
+ no shutdown
+
+interface e0/1
+ description AVEA_INTERCO_MEKAY_P4
+ ip address 192.168.86.13 255.255.255.252
+ ip ospf network point-to-point
+ mpls ip
+ no shutdown
+
+interface e0/2
+ description AVEA_INTERCO_TERE_PE4
+ ip address 192.168.86.34 255.255.255.252
+ ip ospf network point-to-point
+ mpls ip
+ no shutdown
+
+interface e0/3
+ description AVEA_INTERCO_SANAGA_P2
+ ip address 192.168.86.17 255.255.255.252
+ ip ospf network point-to-point
+ mpls ip
+ no shutdown
+
+router ospf 1
+ router-id 10.10.10.5
+ network 192.168.86.21 0.0.0.0 area 0
+ network 192.168.86.13 0.0.0.0 area 0
+ network 192.168.86.34 0.0.0.0 area 0
+ network 192.168.86.17 0.0.0.0 area 0
+ network 10.10.10.5 0.0.0.0 area 0
+
+end
+write memory

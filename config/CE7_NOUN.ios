@@ -1,0 +1,27 @@
+enable
+configure terminal 
+hostname NOUN
+no ip domain lookup
+
+line console 0
+ exec-timeout 0 0
+ logging synchronous
+
+interface e0/0
+ description NOUN_CE_INTERCO_MAQUOR_PE
+ ip address 192.168.90.14 255.255.255.252
+ no shutdown
+
+interface loopback 0
+ description NOUN_CE_LAN
+ ip address 172.17.30.1 255.255.255.0
+ no shutdown
+
+router eigrp 1000
+ network 192.168.90.12
+ network 172.17.30.0
+ no auto-summary
+
+end
+
+wr

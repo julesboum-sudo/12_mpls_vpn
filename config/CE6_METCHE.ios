@@ -1,0 +1,24 @@
+enable
+configure terminal 
+hostname METCHE
+no ip domain lookup
+
+line console 0
+ exec-timeout 0 0
+ logging synchronous
+
+interface e0/0
+ description METCHE_CE_INTERCO_TERE_PE
+ ip address 192.168.90.30 255.255.255.252
+ no shutdown
+
+interface loopback 0
+ description METCHE_CE_LAN
+ ip address 172.17.60.1 255.255.255.0
+ no shutdown
+
+router ospf 100
+ network 192.168.90.28 0.0.0.3 area 0
+ network 172.17.60.0 0.0.0.255 area 0
+
+end

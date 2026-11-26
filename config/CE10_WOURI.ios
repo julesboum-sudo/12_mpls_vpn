@@ -1,0 +1,25 @@
+enable
+configure terminal 
+hostname WOURI
+no ip domain lookup
+
+line console 0
+ exec-timeout 0 0
+ logging synchronous
+
+interface e0/0
+ description WOURI_CE_INTERCO_KIM_PE
+ ip address 192.168.90.34 255.255.255.252
+ no shutdown
+
+interface loopback 0
+ description WOURI_CE_LAN
+ ip address 172.17.50.1 255.255.255.0
+ no shutdown
+
+router eigrp 1000
+ network 192.168.90.32
+ network 172.17.50.0
+ no auto-summary
+
+end

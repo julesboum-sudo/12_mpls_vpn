@@ -1,0 +1,51 @@
+enable
+configure terminal
+hostname MENG
+no ip domain lookup
+
+line console 0
+ exec-timeout 0 0
+ logging synchronous
+ exit
+
+
+ip cef
+mpls label range 100 199
+mpls label protocol ldp
+mpls ldp router-id Loopback0 force
+mpls ip
+
+interface Loopback0
+ ip address 10.10.10.1 255.255.255.255
+ no shutdown
+
+interface e0/0
+ description MENG_INTERCO_LOM_P3
+ ip address 192.168.86.46 255.255.255.252
+ ip ospf network point-to-point
+ mpls ip
+ no shutdown
+
+interface e0/1
+ description MENG_INTERCO_PANGAR_PE1
+ ip address 192.168.86.5 255.255.255.252
+ ip ospf network point-to-point
+ mpls ip
+ no shutdown
+
+interface e0/2
+ description MENG_INTERCO_SANAGA_P2
+ ip address 192.168.86.10 255.255.255.252
+ ip ospf network point-to-point
+ mpls ip
+ no shutdown
+
+router ospf 1
+ router-id 10.10.10.1
+ network 192.168.86.46 0.0.0.0 area 0
+ network 192.168.86.5 0.0.0.0 area 0
+ network 192.168.86.10 0.0.0.0 area 0
+ network 10.10.10.1 0.0.0.0 area 0
+
+end
+wr

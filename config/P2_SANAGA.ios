@@ -1,0 +1,58 @@
+enable
+configure terminal
+hostname SANAGA
+no ip domain lookup
+
+line console 0
+ exec-timeout 0 0
+ logging synchronous
+ exit
+
+ip cef
+mpls label range 200 299
+mpls label protocol ldp
+mpls ldp router-id Loopback0 force
+mpls ip
+
+interface Loopback0
+ ip address 10.10.10.2 255.255.255.255
+ no shutdown
+
+interface e0/0
+ description SANAGA_INTERCO_LOM_P3
+ ip address 192.168.86.50 255.255.255.252
+ ip ospf network point-to-point
+ mpls ip
+ no shutdown
+
+interface e0/1
+ description SANAGA_INTERCO_MENG_P1
+ ip address 192.168.86.9 255.255.255.252
+ ip ospf network point-to-point
+ mpls ip
+ no shutdown
+
+interface e0/2
+ description SANAGA_INTERCO_VINA_PE3
+ ip address 192.168.86.26 255.255.255.252
+ ip ospf network point-to-point
+ mpls ip
+ no shutdown
+
+interface e0/3
+ description SANAGA_INTERCO_AVEA_P5
+ ip address 192.168.86.18 255.255.255.252
+ ip ospf network point-to-point
+ mpls ip
+ no shutdown
+
+router ospf 1
+ router-id 10.10.10.2
+ network 192.168.86.50 0.0.0.0 area 0
+ network 192.168.86.9 0.0.0.0 area 0
+ network 192.168.86.26 0.0.0.0 area 0
+ network 192.168.86.18 0.0.0.0 area 0
+ network 10.10.10.2 0.0.0.0 area 0
+
+end
+wr

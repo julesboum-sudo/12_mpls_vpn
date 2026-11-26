@@ -1,0 +1,24 @@
+enable
+configure terminal
+hostname NIANIANG
+no ip domain lookup
+
+line console 0
+ exec-timeout 0 0
+ logging synchronous
+
+interface e0/0
+ description NIANIANG_CE_INTERCO_PANGAR
+ ip address 192.168.90.6 255.255.255.252
+ no shutdown
+
+interface loopback 0
+ description NIANIANG_CE_LAN
+ ip address 172.17.10.1 255.255.255.0
+ no shutdown
+
+ip route 0.0.0.0 0.0.0.0 192.168.90.5
+
+end
+
+wr

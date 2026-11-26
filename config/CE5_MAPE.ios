@@ -1,0 +1,28 @@
+enable
+configure terminal
+hostname MAPE
+no ip domain lookup
+
+line console 0
+ exec-timeout 0 0
+ logging synchronous
+
+interface e0/0
+ description MAPE_CE_INTERCO_TERE_PE
+ ip address 192.168.90.26 255.255.255.252
+ no shutdown
+
+interface loopback 0
+ description MAPE_CE_LAN
+ ip address 172.17.70.1 255.255.255.0
+ no shutdown
+
+router rip
+ version 2
+ no auto-summary
+ network 172.17.70.0
+ network 192.168.90.24
+
+end
+
+wr

@@ -1,0 +1,28 @@
+enable
+configure terminal
+hostname NDJIM
+no ip domain lookup
+
+line console 0
+ exec-timeout 0 0
+ logging synchronous
+ exit
+
+interface e0/0
+ description NDJIM_CE_INTERCO_KIM_PE
+ ip address 192.168.90.38 255.255.255.252
+ no shutdown
+
+interface loopback 0
+ description NDJIM_CE_LAN
+ ip address 172.17.40.1 255.255.255.0
+ no shutdown
+
+router ospf 100
+ network 192.168.90.36 0.0.0.3 area 0
+ network 172.17.40.0 0.0.0.255 area 0
+
+
+end
+
+wr

@@ -1,0 +1,91 @@
+enable
+conf t
+hostname VINA
+no ip domain lookup
+
+line console 0
+ exec-timeout 0 0
+ logging synchronous
+ exit
+
+ip cef
+mpls label range 800 899
+mpls label protocol ldp
+mpls ldp router-id Loopback0 force
+mpls ip
+
+ip vrf ICD
+ rd 65500:11
+ route-target export 65500:11
+ route-target import 65500:11
+
+ip vrf ACAD
+ rd 65500:15
+ route-target export 65500:15
+ route-target import 65500:15
+
+interface Loopback0
+ ip address 10.10.10.6 255.255.255.255
+ no shutdown
+
+interface e0/0
+ description VINA_INTERCO_SANAGA_P2
+ ip address 192.168.86.25 255.255.255.252
+ ip ospf network point-to-point
+ mpls ip
+ no shutdown
+
+interface e0/1
+ description VINA_INTERCO_TERE_PE4
+ ip address 192.168.86.38 255.255.255.252
+ ip ospf network point-to-point
+ mpls ip
+ no shutdown
+
+interface e1/1
+ description VINA_INTERCO_MIFI_CE
+ ip vrf forwarding ICD
+ ip address 192.168.90.21 255.255.255.252
+ no shutdown
+
+interface e1/0
+ description VINA_PE_INTERCO_MBAM_CE
+ ip vrf forwarding ACAD
+ ip address 192.168.90.17 255.255.255.252
+ no shutdown
+
+router ospf 1
+ router-id 10.10.10.6
+ network 192.168.86.25 0.0.0.0 area 0
+ network 192.168.86.38 0.0.0.0 area 0
+ network 10.10.10.6 0.0.0.0 area 0
+
+ip route vrf ICD 172.17.80.0 255.255.255.0 192.168.90.22
+
+router bgp 65500
+ no bgp default ipv4-unicast
+ neighbor 10.10.10.9 remote-as 65500
+ neighbor 10.10.10.9 update-source Loopback0
+ 
+ address-family vpnv4 unicast
+  neighbor 10.10.10.9 activate
+  neighbor 10.10.10.9 send-community extended
+  neighbor 10.10.10.9 next-hop-self
+ exit-address-family
+ 
+ address-family ipv4 vrf ICD
+  redistribute static
+  redistribute connected
+ exit-address-family
+ 
+ address-family ipv4 vrf ACAD
+  neighbor 192.168.90.18 remote-as 64512
+  neighbor 192.168.90.18 activate
+  neighbor 192.168.90.18 as-override
+  no auto-summary
+  no synchronization
+  network 192.168.90.16 mask 255.255.255.252
+ exit-address-family
+
+end
+wr

@@ -1,0 +1,27 @@
+enable
+configure terminal
+hostname MBAM
+no ip domain lookup
+
+line console 0
+ exec-timeout 0 0
+ logging synchronous
+
+interface e0/0
+ description MBAM_CE_INTERCO_VINA_PE
+ ip address 192.168.90.18 255.255.255.252
+ no shutdown
+
+interface loopback 0
+ description MBAM_CE_LAN
+ ip address 172.17.17.1 255.255.255.0
+ no shutdown
+
+router bgp 64512
+ no synchronization
+ neighbor 192.168.90.17 remote-as 65500
+ network 172.17.17.0 mask 255.255.255.0
+ network 192.168.90.16 mask 255.255.255.252
+ no auto-summary
+
+end
