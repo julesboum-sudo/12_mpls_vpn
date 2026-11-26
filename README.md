@@ -1,12 +1,12 @@
 cat << 'EOF' > README.md
-# 🌐 Architecture MPLS L3VPN Multi-Sites (20 Routeurs)
+# 🌐 Architecture MPLS L3VPN Multi-Sites
 
 ![Cisco IOS](https://img.shields.io/badge/Cisco_IOS-15.x-1BA0D7?style=for-the-badge&logo=cisco&logoColor=white)
 ![EVE-NG](https://img.shields.io/badge/Simulation-EVE--NG-00A86B?style=for-the-badge)
 ![Protocoles](https://img.shields.io/badge/Core-OSPFv2_%7C_LDP_%7C_MP--BGP-FF6B00?style=for-the-badge)
 ![Segmentation](https://img.shields.io/badge/VPN-MPLS_L3VPN_%2F_VRF-8A2BE2?style=for-the-badge)
 
-Conception, implémentation et validation d'une infrastructure opérateur **MPLS Layer 3 VPN** à grande échelle sous **Cisco IOS / EVE-NG**, interconnectant **10 sites clients (CE)** à travers un cœur de réseau opérateur redondant composé de **5 routeurs P** et **5 routeurs PE**[cite: 2, 3].
+Conception, implémentation et validation d'une infrastructure opérateur **MPLS Layer 3 VPN** à grande échelle sous **EVE-NG**, interconnectant **10 sites clients** (réseaux locaux, commutateurs d'accès, serveurs et postes clients) à travers un cœur de réseau opérateur composé de **20 routeurs Cisco IOS** (`P`, `PE` et `CE`).
 
 ---
 
@@ -18,17 +18,19 @@ Conception, implémentation et validation d'une infrastructure opérateur **MPLS
 
 ## 🏗️ Architecture & Pile Protocolaire
 
-L'infrastructure repose sur une séparation stricte entre le plan de contrôle/données de l'opérateur (Backbone) et le routage des clients finaux :
+L'infrastructure repose sur une séparation stricte entre le cœur de réseau opérateur (Backbone) et les réseaux locaux des sites clients :
 
 * **IGP Sous-jacent (Underlay) :** Routage interne assuré par **OSPFv2 (Area 0)** avec annonce des interfaces Loopback (`/32`) pour garantir la joignabilité des sessions LDP et MP-BGP.
 * **Commutation de Labels (MPLS) :** Distribution dynamique des labels de transport via **LDP** (*Label Distribution Protocol*) et activation de **CEF** (*Cisco Express Forwarding*) sur l'ensemble du cœur de réseau.
 * **Plan de Contrôle VPN (Overlay) :** Sessions **MP-BGP (iBGP VPNv4)** établies entre les routeurs **PE** pour transporter les préfixes clients enrichis des *Route Distinguishers* (RD).
 * **Segmentation Multi-Tenant (VRF) :** Isolation logique des tables de routage par client sur les PE à l'aide des **VRF** et contrôle fin des politiques d'import/export via les **Route-Targets (RT)**.
-* **Routage PE–CE :** Échange dynamique des routes entre les sites clients et les routeurs de bordure opérateur, avec redistribution mutuelle dans MP-BGP.
+* **Réseaux d'Accès & Sites Clients :** Commutation L2/L3, VLANs et équipements terminaux (serveurs, postes utilisateurs) raccordés derrière les routeurs **CE**.
 
 ---
 
-## 🖥️ Inventaire des 20 Équipements (`config/`)
+## 🖥️ Équipements de l'Infrastructure
+
+L'architecture complète déployée dans **EVE-NG** comprend l'ensemble des équipements d'accès (commutateurs, serveurs, hôtes terminaux) ainsi que les **20 routeurs Cisco IOS** dont les configurations sont versionnées dans `config/` :
 
 | Rôle | Nom d'hôte | Fichier de configuration | Fonction dans l'architecture |
 | :--- | :--- | :--- | :--- |
@@ -59,11 +61,11 @@ L'infrastructure repose sur une séparation stricte entre le plan de contrôle/d
 
 ```text
 12_mpls_vpn/
-├── 12_MPLS_VPN.unl           # Projet complet prêt à importer dans EVE-NG
-├── topologie.png             # Diagramme complet de l'interconnexion
-├── TPE_n°12_MPLS_VPN.pdf     # Rapport technique, plan d'adressage & captures de validation
-├── README.md                 # Documentation du projet
-└── config/                   # Configurations Cisco IOS des 20 routeurs
+├── 12_MPLS_VPN.unl         # Lab complet EVE-NG (tous les nœuds)
+├── topologie.png           # Schéma global de l'architecture
+├── TPE_n°12_MPLS_VPN.pdf   # Rapport technique et validations
+├── README.md               # Documentation du projet
+└── config/                 # Configurations IOS (20 routeurs)
     ├── P1_MENG.ios ... P5_AVEA.ios
     ├── PE1_PANGAR.ios ... PE5_KIM.ios
     └── CE1_SELE.ios ... CE10_WOURI.ios
